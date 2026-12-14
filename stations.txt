@@ -1,5 +1,5 @@
 WS-101	CNC Milling Bay A	Machining	Operational
 WS-102	Laser Cutting Cell	Fabrication	Operational
 WS-103	Powder Coat Line	Finishing	Under Maintenance
-WS-201	Subassembly Bench 1	Assembly	Operational
-WS-301	Final QA Inspection	Quality	Operational
+WS-104	Subassembly Bench 1	Assembly	Operational
+WS-105	Final QA Inspection	Quality	Operational

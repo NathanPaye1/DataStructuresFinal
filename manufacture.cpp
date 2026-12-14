@@ -669,5 +669,355 @@ void createNewOrder(std::vector<Order>& orders, const std::map<int, Product>& pr
 
 void editOrder(std::vector<Order>& orders, const std::map<int, Product>& products, const std::map<std::string, Station>& stations)
 {
+	int orderID;
+        cout << "\nEnter Order ID: ";
 
+        cin >> orderID;
+
+        while(cin.fail())
+        {
+                cin.clear();
+                cin.ignore(100000, '\n');
+                cout << "Invalid Order ID: ";
+                cin >> orderID;
+        }
+        cin.ignore(100000, '\n');
+
+        auto it = find_if(orders.begin(), orders.end(), [&orderID](const Order& o)
+        {
+                return o.getOrderID() == orderID;
+        });
+
+        if(it == orders.end())
+        {
+                cout << "Order #" << orderID << " not found.\n";
+                return;
+        }
+        else
+        {
+                Order& o = *it;
+                vector<Order> order;
+                order.push_back(o);
+                displayOrders(order);
+
+		int choice = 1;
+		while(choice != 0)
+		{
+			try
+			{
+			cout << "\nEdit Order Details\n"
+				<< "1. Quantity Ordered\n"
+				<< "2. Quantity Complete\n"
+				<< "3. Order Priority\n"
+				<< "4. Order Status\n"
+				<< "5. Workstation\n"
+				<< "6. Due Date\n"
+				<< "0. Save/Exit\n"
+				<< "Choice: ";
+			cin >> choice;
+
+			while(cin.fail() || choice < 0 || choice > 6)
+			{
+				cin.clear();
+				cin.ignore(100000, '\n');
+				cout << "Invalid Choice: ";
+				cin >> choice;
+			}
+			cin.ignore(100000, '\n');
+
+			switch(choice)
+			{
+				case 1:
+				{
+					//set quantity ordered
+					if(o.getOrderStatus() == "Cancelled")
+					{
+						cout << "Cannot Edit a Cancelled Order\n";
+						break;
+					}
+					else if(o.getOrderStatus() == "Complete")
+					{
+						cout << "Cannot Edit a Complete Order\n";
+						break;
+					}
+
+					//station isn't needed to handle to order size
+
+					int qO;
+					cout << "Current Order Size: " << o.getQuantityOrdered() << '\n';
+					cin  >> qO;
+
+					while(cin.fail() || qO <= 0 || qO < o.getQuantityComplete())
+					{
+						cin.clear();
+						cin.ignore(100000, '\n');
+						cout << "Invalid Quantity Ordered: ";
+						cin >> qO;
+					}
+					cin.ignore(100000, '\n');
+
+					o.setQuantityOrdered(qO);
+					break;
+				}
+				case 2:
+				{
+					//set quantity complete
+					if(o.getOrderStatus() == "Cancelled")
+                                        {
+                                                cout << "Cannot Edit a Cancelled Order\n";
+                                                break;
+                                        }
+                                        else if(o.getOrderStatus() == "Complete")
+                                        {
+                                                cout << "Cannot Edit a Complete Order\n";
+                                                break;
+                                        }
+                                        else if(o.getStationID() == "N/A")
+                                        {
+                                                cout << "Order Not Assigned to a Workstation\n";
+                                                break;
+                                        }
+
+                                        auto itS = stations.find(o.getStationID());
+
+                                        if(itS == stations.end())
+                                        {
+                                                cout << "Error: Workstation Not Found. Please assign a workstation.\n";
+                                                break;
+                                        }
+
+                                        const Station& s = itS->second;
+
+                                        if(s.getStatus() == "Under Maintenance")
+                                        {
+                                                cout << "Error: Workstation under maintenance.\n";
+                                                break;
+                                        }
+
+                                        int qC;
+                                        cout << "Current Units Complete: " << o.getQuantityComplete() << '\n';
+                                        cin  >> qC;
+
+                                        while(cin.fail() || qC < 0 || qC > o.getQuantityOrdered())
+                                        {
+                                                cin.clear();
+                                                cin.ignore(100000, '\n');
+                                                if(qC > o.getQuantityOrdered())
+                                                	cout << "Units Complete cannot be greater than the quantity ordered.\n";
+                                                cout << "Invalid Quantity Complete: ";
+                                                cin >> qC;
+                                        }
+                                        cin.ignore(100000, '\n');
+
+                                        o.setQuantityComplete(qC);
+					break;
+				}
+				case 3:
+				{
+					//set priority
+					if(o.getOrderStatus() == "Cancelled")
+                                        {
+                                                cout << "Cannot Edit a Cancelled Order\n";
+                                                break;
+                                        }
+                                        else if(o.getOrderStatus() == "Complete")
+                                        {
+                                                cout << "Cannot Edit a Complete Order\n";
+                                                break;
+                                        }
+
+					string priority;
+
+                                        cout << "Select Priority Level\n"
+                                        	<< "1. Low\n"
+                                        	<< "2. Medium\n"
+                                        	<< "3. High\n"
+                                        	<< "Choice: ";
+                                        	cin >> choice;
+
+                                	while(cin.fail() || choice < 1 || choice > 3)
+                                	{
+						cin.clear();
+						cin.ignore(100000, '\n');
+						cout << "Invalid Choice: ";
+						cin >> choice;
+                                	}
+
+                                	switch(choice)
+                                	{
+						case 1:
+							priority = "Low";
+							break;
+						case 2:
+							priority = "Medium";
+							break;
+						case 3:
+							priority = "High";
+							break;
+						default:
+							//still shouldn't get triggered
+							cout << "Invalid Selection\n";
+							return;
+					}
+
+                                	o.setPriorityLevel(priority);
+					break;
+				}
+				case 4:
+				{
+					//set order status
+					string status;
+
+					cout << "\nSelect Order Status\n"
+						<< "1. Pending\n"
+						<< "2. In Progress\n"
+						<< "3. On Hold\n"
+						<< "4. Complete\n"
+						<< "5. Cancelled\n"
+						<< "Choice: ";
+					cin >> choice;
+
+					while(cin.fail() || choice < 1 || choice > 5)
+					{
+						cin.clear();
+						cin.ignore(100000, '\n');
+						cout << "Invalid Choice: ";
+						cin >> choice;
+					}
+					cin.ignore(100000, '\n');
+
+					switch(choice)
+					{
+						case 1:
+						{
+							status = "Pending";
+							break;
+						}
+						case 2:
+						{
+							status = "In Progress";
+							break;
+						}
+						case 3:
+						{
+							status = "On Hold";
+							break;
+						}
+						case 4:
+						{
+							status = "Complete";
+							break;
+						}
+						case 5:
+						{
+							status = "Cancelled";
+							break;
+						}
+						default:
+						{
+							cout << "Invalid Selection\n";
+							return;
+						}
+					}
+
+					if(status == "Complete" && (o.getQuantityOrdered() != o.getQuantityComplete()))
+					{
+						cout << "Error: Status cannot be set to complete if Quantity Complete does not match Quantity Ordered.\n";
+						break;
+					}
+
+					o.setOrderStatus(status);
+					break;
+				}
+				case 5:
+				{
+					//set workstation
+
+	                                if(o.getOrderStatus() == "Cancelled")
+	                                {
+                                                cout << "Cannot Edit a Cancelled Order\n";
+                                                break;
+                                        }
+                                        else if(o.getOrderStatus() == "Complete")
+                                        {
+                                                cout << "Cannot Edit a Complete Order\n";
+                                                break;
+                                        }
+
+					string stationID;
+
+                                        cout << "Enter Station ID: ";
+					cin >> stationID;
+
+                                        while(cin.fail())
+                                        {
+						cin.clear();
+						cin.ignore(100000, '\n');
+						cout << "Invalid Station ID: ";
+						cin >> stationID;
+                                        }
+                                        cin.ignore(100000, '\n');
+
+					auto itS = stations.find(stationID);
+
+					if(itS == stations.end())
+					{
+						cout << "Workstation #" << stationID << " not found.\n";
+						break;
+					}
+
+                                        const Station& s = itS->second;
+
+                                        if(s.getStatus() == "Under Maintenance")
+                                        {
+						cout << "Workstation #" << stationID << " is under maintenance.\n";
+						break;
+                                        }
+
+                                        o.setStationID(stationID);
+
+					break;
+				}
+				case 6:
+				{
+					//set due date
+					string dueDate;
+
+					cout << "Enter Order Due Date (MM/DD/YYYY): ";
+					cin >> dueDate;
+
+					regex pattern("^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/\\d{4}$");
+
+					while(cin.fail() || !regex_match(dueDate, pattern))
+					{
+						cin.clear();
+						cin.ignore(100000, '\n');
+						cout << "Invalid Due Date (MM/DD/YYYY): ";
+						cin >> dueDate;
+					}
+        				cin.ignore(100000, '\n');
+
+        				o.setDueDate(dueDate);
+
+					break;
+				}
+				case 0:
+				{
+					saveOrders("orders.txt", orders);
+					break;
+				}
+				default:
+				{
+					//shouldn't get here
+					cout << "Invalid Selection\n";
+					break;
+				}
+			}
+			}
+			catch (exception ex)
+			{
+				cout << "Error: " << ex.what() << "\n";
+			}
+		}
+        }
 }

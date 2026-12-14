@@ -83,6 +83,7 @@ int main()
 				createNewOrder(orders, products, stations);
 				break;
 			case 7:
+				editOrder(orders, products, stations);
 				break;
 			case 8:
 				displayReport(orders, products);

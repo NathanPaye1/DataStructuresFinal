@@ -77,6 +77,7 @@ int main()
 				filteredView(orders);
 				break;
 			case 5:
+				searchOrder(orders);
 				break;
 			case 6:
 				break;

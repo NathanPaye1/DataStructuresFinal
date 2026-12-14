@@ -497,3 +497,38 @@ void filteredView(const vector<Order>& orders)
 	     displayOrders(filteredO);
 }
 
+void searchOrder(const vector<Order>& orders)
+{
+	int orderID;
+	cout << "\nEnter Order ID: ";
+
+	cin >> orderID;
+
+	while(cin.fail())
+	{
+		cin.clear();
+		cin.ignore(100000, '\n');
+		cout << "Invalid Order ID: ";
+		cin >> orderID;
+	}
+	cin.ignore(100000, '\n');
+
+	auto it = find_if(orders.begin(), orders.end(), [&orderID](const Order& o)
+	{
+		return o.getOrderID() == orderID;
+	});
+
+	if(it == orders.end())
+		cout << "Order #" << orderID << " not found.\n";
+	else
+	{
+		const Order o = *it;
+		//just reuse the display function to avoid copy pasteing
+		//less efficient but faster code wise
+		vector<Order> order;
+
+		order.push_back(o);
+
+		displayOrders(order);
+	}
+}

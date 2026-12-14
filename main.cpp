@@ -80,6 +80,7 @@ int main()
 				searchOrder(orders);
 				break;
 			case 6:
+				createNewOrder(orders, products, stations);
 				break;
 			case 7:
 				break;
@@ -110,3 +111,4 @@ int main()
 
 	return 0;
 }
+

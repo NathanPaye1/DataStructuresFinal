@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <iostream>
 #include <numeric>
+#include <regex>
 
 #include "order.h"
 #include "product.h"
@@ -531,4 +532,142 @@ void searchOrder(const vector<Order>& orders)
 
 		displayOrders(order);
 	}
+}
+void createNewOrder(std::vector<Order>& orders, const std::map<int, Product>& products, const std::map<std::string, Station>& stations)
+{
+	//just where we start
+	int nextID = 5001;
+
+	for(const Order& o : orders)
+	{
+		//in case it isn't sorted by ID
+		if(o.getOrderID() >= nextID)
+		{
+			nextID = o.getOrderID() + 1;
+		}
+	}
+
+	int productID;
+
+	while(true)
+	{
+		cout << "Enter Product ID: ";
+        	cin >> productID;
+
+		while(cin.fail())
+		{
+			cin.clear();
+			cin.ignore(100000, '\n');
+			cout << "Invalid Product ID: ";
+			cin >> productID;
+		}
+		cin.ignore(100000, '\n');
+
+		auto it = find_if(products.begin(), products.end(), [&productID](const auto pair)
+		{
+			const Product p = pair.second;
+			return p.getProductID() == productID;
+		});
+
+		if(it != products.end())
+			break;
+		else
+			cout << "Product Not Found\n";
+	}
+
+	int quantityOrdered;
+
+	while(true)
+	{
+		cout << "Enter Amount Ordered: ";
+		cin >> quantityOrdered;
+
+		while(cin.fail())
+		{
+			cin.clear();
+			cin.ignore(100000, '\n');
+			cout << "Invalid Amount: ";
+			cin >> quantityOrdered;
+		}
+		cin.ignore(100000, '\n');
+
+		if(quantityOrdered > 0)
+			break;
+		else
+			cout << "Amount Ordered must be greater than 0\n";
+	}
+
+	int quantityComplete = 0;
+
+	string priority;
+	
+	int choice = 0;
+
+	// if 1 2 or 3 then evaluates to true if 0 then evaluates to false which triggers the while to continue
+	while(!choice)
+	{
+		cout << "Select Priority Level\n"
+			<< "1. Low\n"
+			<< "2. Medium\n"
+			<< "3. High\n"
+			<< "Choice: ";
+			cin >> choice;
+
+			while(cin.fail() || choice < 1 || choice > 3)
+			{
+				cin.clear();
+				cin.ignore(100000, '\n');
+				cout << "Invalid Choice: ";
+				cin >> choice;
+			}
+			cin.ignore(100000, '\n');
+
+			switch(choice)
+			{
+				case 1:
+					priority = "Low";
+					break;
+				case 2:
+					priority = "Medium";
+					break;
+				case 3:
+					priority = "High";
+					break;
+				default:
+					choice = 0;
+					cout << "Invalid Selection\n";
+                                	break;
+			}
+	}
+	string orderStatus = "Pending";
+	string stationID = "N/A";
+
+	string dueDate;
+	regex pattern("^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/\\d{4}$");
+
+	while(true)
+	{
+		cout << "Enter Due Date (MM/DD/YYYY): ";
+		cin >> dueDate;
+
+		while(cin.fail() || !regex_match(dueDate, pattern))
+		{
+			cin.clear();
+			cin.ignore(100000, '\n');
+			cout << "Invalid Due Date (MM/DD/YYYY): ";
+			cin >> dueDate;
+		}
+        	cin.ignore(100000, '\n');
+        	//should be valid date by now
+        	break;
+
+	}
+
+	Order o = Order(nextID, productID, quantityOrdered, quantityComplete, priority, orderStatus, stationID, dueDate);
+	orders.push_back(o);
+}
+
+void editOrder(std::vector<Order>& orders, const std::map<int, Product>& products, const std::map<std::string, Station>& stations)
+{
+
 }

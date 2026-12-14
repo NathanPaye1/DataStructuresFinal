@@ -86,7 +86,7 @@ void Order::setStationID(const string& stationID)
 {
         regex pattern("^WS-\\d{3}$");
 
-        if(regex_match(stationID, pattern))
+        if(regex_match(stationID, pattern) || stationID == "N/A")
         {
                 if(stationID == "WS-000")
                         throw invalid_argument("Station ID cannot be WS-000.\n");

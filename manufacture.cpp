@@ -1,0 +1,499 @@
+#include <vector>
+#include <map>
+#include <string>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+#include <algorithm>
+#include <iomanip>
+#include <iostream>
+#include <numeric>
+
+#include "order.h"
+#include "product.h"
+#include "station.h"
+
+using namespace std;
+
+vector<Order> loadOrders(const string& filename)
+{
+	vector<Order> orders;
+
+	ifstream in(filename);
+	if(!in)
+		throw runtime_error("Could not open file for reading: " + filename);
+
+	string line;
+	while(getline(in, line))
+	{
+		//manual edits to the txt file sometimes leave \r at the end of the file, so this just stops that
+		if (!line.empty() && line.back() == '\r')
+            		line.pop_back();
+
+		if(line.empty())
+			continue;
+
+		stringstream ss(line);
+
+		int orderID;
+		int productID;
+		int quantityOrdered;
+		int quantityComplete;
+		string priorityLevel;
+		string orderStatus;
+		string stationID;
+		string dueDate;
+
+		ss >> orderID >> productID >> quantityOrdered >> quantityComplete;
+		ss.ignore(1, '\t');
+		getline(ss, priorityLevel, '\t');
+		getline(ss, orderStatus, '\t');
+		getline(ss, stationID, '\t');
+		getline(ss, dueDate); // defaults to the \n
+
+		orders.push_back(Order(orderID, productID, quantityOrdered, quantityComplete, priorityLevel, orderStatus, stationID, dueDate));
+	}
+	in.close();
+	return orders;
+}
+void saveOrders(const string& filename, const vector<Order>& orders)
+{
+	ofstream out(filename);
+	if (!out)
+		throw runtime_error("Could not open file for writing: " + filename);
+
+    	for (const Order& order : orders)
+    	{
+        	out << order.getOrderID() << '\t'
+            	    << order.getProductID() << '\t'
+		    << order.getQuantityOrdered() << '\t'
+            	    << order.getQuantityComplete() << '\t'
+            	    << order.getPriorityLevel() << '\t'
+            	    << order.getOrderStatus() << '\t'
+            	    << order.getStationID() << '\t'
+            	    << order.getDueDate() << '\n';
+    	}
+	out.close();
+}
+
+map<int, Product> loadProducts(const string& filename)
+{
+	map<int, Product> products;
+
+        ifstream in(filename);
+        if(!in)
+               	throw runtime_error("Could not open file for reading: " + filename);
+
+        string line;
+        while(getline(in, line))
+        {
+                //manual edits to the txt file sometimes leave \r at the end of the file, so this just stops that
+                if (!line.empty() && line.back() == '\r')
+                        line.pop_back();
+
+                if(line.empty())
+                        continue;
+
+                stringstream ss(line);
+
+                int productID;
+		string productName;
+		string productCategory;
+		int minutesPerUnit;
+		double costPerUnit;
+
+                ss >> productID;
+                ss.ignore(1, '\t');
+                getline(ss, productName, '\t');
+                getline(ss, productCategory, '\t');
+                ss >> minutesPerUnit >> costPerUnit;
+
+                products.insert_or_assign(productID, Product(productID, productName, productCategory, minutesPerUnit, costPerUnit));
+        }
+        in.close();
+        return products;
+
+}
+void saveProducts(const string& filename, const map<int, Product>& products)
+{
+    	ofstream out(filename);
+    	if (!out)
+        	throw runtime_error("Could not open file for writing: " + filename);
+
+	for_each(products.begin(), products.end(), [&out] (const auto& p)
+	{
+		const Product& product = p.second;
+	     	out << product.getProductID() << '\t'
+            	    << product.getProductName() << '\t'
+            	    << product.getProductCategory() << '\t'
+            	    << product.getMinutesPerUnit() << '\t'
+            	    << product.getCostPerUnit() << '\n';
+	});
+    	out.close();
+}
+
+map<string, Station> loadStations(const string& filename)
+{
+        map<string, Station> stations;
+
+        ifstream in(filename);
+        if(!in)
+               	throw runtime_error("Could not open file for reading: " + filename);
+
+        string line;
+        while(getline(in, line))
+        {
+                //manual edits to the txt file sometimes leave \r at the end of the file, so this just stops that
+                //could've been why the championship counter was failing?
+                if (!line.empty() && line.back() == '\r')
+                        line.pop_back();
+
+                if(line.empty())
+                        continue;
+
+                stringstream ss(line);
+
+		string stationID;
+		string stationName;
+		string department;
+		string status;
+
+                getline(ss, stationID, '\t');
+                getline(ss, stationName, '\t');
+                getline(ss, department, '\t');
+                getline(ss, status);
+
+                stations.insert_or_assign(stationID, Station(stationID, stationName, department, status));
+        }
+        in.close();
+        return stations;
+}
+void saveStations(const string& filename, const map<string, Station>& stations)
+{
+        ofstream out(filename);
+        if (!out)
+                throw runtime_error("Could not open file for writing: " + filename);
+
+        for_each(stations.begin(), stations.end(), [&out] (const auto& s)
+        {
+                const Station& station = s.second;
+                out << station.getStationID() << '\t'
+                    << station.getStationName() << '\t'
+                    << station.getDepartment() << '\t'
+                    << station.getStatus() << '\n';
+        });
+        out.close();
+}
+
+void displayOrders(const vector<Order>& orders)
+{
+	if(orders.empty())
+	{
+		cout << "\nNo orders to display.\n";
+		return;
+	}
+
+	cout << "\n" << left
+		<< setw(10) << "Order ID"
+		<< setw(12) << "Product ID"
+		<< setw(10) << "Ordered"
+		<< setw(10) << "Complete"
+		<< setw(10) << "Priority"
+		<< setw(14) << "Status"
+		<< setw(12) << "Station ID"
+		<< setw(12) << "Due Date" << "\n";
+
+	for_each(orders.begin(), orders.end(), [] (const Order& o)
+	{
+		cout << left
+			<< setw(10) << o.getOrderID()
+			<< setw(12) << o.getProductID()
+			<< setw(10) << o.getQuantityOrdered()
+			<< setw(10) << o.getQuantityComplete()
+			<< setw(10) << o.getPriorityLevel()
+			<< setw(14) << o.getOrderStatus()
+			<< setw(12) << o.getStationID()
+			<< setw(12) << o.getDueDate() << "\n";
+	});
+}
+
+void displayProducts(const map<int, Product>& products)
+{
+        cout << '\n' << left
+                << setw(12) << "Product ID"
+                << setw(24) << "Product Name"
+                << setw(18) << "Category"
+                << setw(12) << "Min/Unit"
+                << setw(12) << "Cost/Unit" << "\n";
+
+        for_each(products.begin(), products.end(), [] (const auto& pair)
+        {
+        	const Product& p = pair.second;
+                cout << left << fixed
+                        << setw(12) << p.getProductID()
+                        << setw(24) << p.getProductName()
+                        << setw(18) << p.getProductCategory()
+                        << setw(12) << p.getMinutesPerUnit()
+                        << setprecision(2) << setw(12) << p.getCostPerUnit() << "\n";
+        });
+}
+
+void displayStations(const map<string, Station>& stations)
+{
+	cout << '\n' << left
+		<< setw(12) << "Station ID"
+		<< setw(24) << "Station Name"
+		<< setw(16) << "Department"
+		<< setw(20) << "Status" << "\n";
+
+        for_each(stations.begin(), stations.end(), [] (const auto& pair)
+        {
+                const Station& s = pair.second;
+                cout << left
+                        << setw(12) << s.getStationID()
+                        << setw(24) << s.getStationName()
+                        << setw(16) << s.getDepartment()
+                        << setw(20) << s.getStatus() << "\n";
+        });
+
+}
+
+void displayReport(const vector<Order>& orders, const map<int, Product>& products)
+{
+	int totalO = orders.size();
+	int pendingO = 0;
+	int inProgressO = 0;
+	int onHoldO = 0;
+	int completeO = 0;
+	int cancelledO = 0;
+
+	pendingO = count_if(orders.begin(), orders.end(),
+		[](const Order& o) { return o.getOrderStatus() == "Pending";});
+
+	inProgressO = count_if(orders.begin(), orders.end(),
+                [](const Order& o) { return o.getOrderStatus() == "In Progress";});
+
+	onHoldO = count_if(orders.begin(), orders.end(),
+                [](const Order& o) { return o.getOrderStatus() == "On Hold";});
+
+        cancelledO = count_if(orders.begin(), orders.end(),
+                [](const Order& o) { return o.getOrderStatus() == "Cancelled";});
+
+	completeO = count_if(orders.begin(), orders.end(),
+                [](const Order& o) { return o.getOrderStatus() == "Complete";});
+
+        int incHighPriO = count_if(orders.begin(), orders.end(),
+        	[](const Order& o) { return o.getPriorityLevel() == "High" && o.getOrderStatus() != "Complete" && o.getOrderStatus() != "Cancelled";});
+
+	int totalUnits = accumulate( orders.begin(), orders.end(), 0,
+		[](int sum, const Order& o) { return sum + o.getQuantityComplete();});
+
+	int incompleteUnits = accumulate( orders.begin(), orders.end(), 0,
+		[](int sum, const Order& o)
+		{
+			string status = o.getOrderStatus();
+			if(status == "Complete" || status == "Cancelled")
+				return sum;
+			else
+				return sum + o.getQuantityOrdered() - o.getQuantityComplete();
+		});
+
+	int activeO = pendingO + inProgressO + onHoldO;
+
+	double totalCostOfActiveO = accumulate(orders.begin(), orders.end(), 0.00,
+		[&products](double sum, const Order& o)
+		{
+			const string& status = o.getOrderStatus();
+			if(status == "Complete" || status == "Cancelled")
+				return sum;
+
+			auto it = products.find(o.getProductID());
+			if(it == products.end())
+				return sum;
+			else
+				return sum + (it->second.getCostPerUnit() * o.getQuantityOrdered());
+		});
+
+	int totalUnitsOrdered = accumulate(orders.begin(), orders.end(), 0,
+		[](int sum, const Order& o) { return sum + o.getQuantityOrdered();});
+	//+/-1
+	int avgQuantityOrdered = (totalO > 0) ? totalUnitsOrdered / totalO : 0;
+
+	cout << left << "\n----------Shop Order Report----------\n"
+	     << setw(26) << "Total Orders:" << totalO << "\n"
+	     << setw(26) << "Active Orders:" << activeO << "\n"
+	     << setw(26) << "  Pending Orders:" << pendingO << "\n"
+	     << setw(26) << "  In Progress:" << inProgressO << "\n"
+	     << setw(26) << "  On Hold:" << onHoldO << "\n"
+	     << setw(26) << "Complete Orders:" << completeO << "\n"
+	     << setw(26) << "Cancelled Orders:" << cancelledO << "\n"
+	     << setw(26) << "Incomplete High Priority:" << incHighPriO << "\n"
+	     << setw(26) << "Total Units Ordered:" << totalUnitsOrdered << "\n"
+	     << setw(26) << "Total Units Remaining:" << incompleteUnits << "\n"
+	     << setw(26) << "Avg Quantity Ordered:" << avgQuantityOrdered << "\n"
+	     << fixed << setprecision(2)
+	     << setw(26) << "Active Orders Cost:" << totalCostOfActiveO << "\n";
+}
+
+void filteredView(const vector<Order>& orders)
+{
+	cout << "\nSelect a filter Type\n"
+	     << "1. Order Status\n"
+	     << "2. Priority Level\n"
+	     << "3. Product ID\n"
+	     << "4. Station ID\n"
+	     << "5. Incomplete Orders\n"
+	     << "Choice: ";
+
+	     int choice;
+
+	     cin >> choice;
+
+	     while(cin.fail() || choice < 1 || choice > 5)
+	     {
+	     	cin.clear();
+		cin.ignore(100000, '\n');
+		cout << "Invalid Choice: ";
+		cin >> choice;
+	     }
+	     cin.ignore(100000, '\n');
+
+	     vector<Order> filteredO;
+
+	     if(choice == 1)
+	     {
+		string status;
+		cout << "\nSelect Order Status\n"
+		     << "1. Pending\n"
+		     << "2. In Progress\n"
+		     << "3. On Hold\n"
+		     << "4. Complete\n"
+		     << "5. Cancelled\n"
+		     << "Choice: ";
+
+		     cin >> choice;
+
+		     while(cin.fail() || choice < 1 || choice > 5)
+		     {
+			cin.clear();
+			cin.ignore(100000, '\n');
+			cout << "Invalid Choice: ";
+			cin >> choice;
+		     }
+		     cin.ignore(100000, '\n');
+
+		     switch(choice)
+		     {
+			case 1:
+				status = "Pending";
+				break;
+			case 2:
+				status = "In Progress";
+				break;
+			case 3:
+				status = "On Hold";
+				break;
+			case 4:
+				status = "Complete";
+				break;
+			case 5:
+				status = "Cancelled";
+				break;
+			default:
+				cout << "Invalid Selection\n";
+				return;
+		     }
+			//back inserter is like push_back, but better
+		     copy_if(orders.begin(), orders.end(), back_inserter(filteredO),
+		     	[&status](const Order& o) {return o.getOrderStatus() == status; });
+	     }
+	     else if(choice == 2)
+	     {
+	     	string priority;
+		cout << "\nSelect Priority Level\n"
+			<< "1. Low\n"
+			<< "2. Medium\n"
+			<< "3. High\n"
+			<< "Choice: ";
+			cin >> choice;
+
+			while(cin.fail() || choice < 1 || choice > 3)
+			{
+				cin.clear();
+				cin.ignore(100000, '\n');
+				cout << "Invalid Choice: ";
+				cin >> choice;
+			}
+			cin.ignore(100000, '\n');
+
+			switch(choice)
+			{
+				case 1:
+					priority = "Low";
+					break;
+				case 2:
+					priority = "Medium";
+					break;
+				case 3:
+					priority = "High";
+					break;
+				default:
+					cout << "Invalid Selection\n";
+                                	return;
+			}
+
+			copy_if(orders.begin(), orders.end(), back_inserter(filteredO),
+                        	[&priority](const Order& o) {return o.getPriorityLevel() == priority; });
+	     }
+	     else if(choice == 3)
+	     {
+		int productID;
+		cout << "Enter Product ID: ";
+		cin >> productID;
+
+		while(cin.fail())
+		{
+			cin.clear();
+			cin.ignore(100000, '\n');
+			cout << "Invalid Product ID: ";
+			cin >> productID;
+		}
+		cin.ignore(100000, '\n');
+
+		copy_if(orders.begin(), orders.end(), back_inserter(filteredO),
+			[&productID](const Order& o) {return o.getProductID() == productID;});
+	     }
+	     else if(choice == 4)
+	     {
+		string stationID;
+		cout << "Enter Station ID: ";
+		getline(cin, stationID);
+
+		while(cin.fail() || stationID.empty())
+		{
+			cin.clear();
+			cout << "Invalid Station ID: ";
+			getline(cin, stationID);
+		}
+
+		copy_if(orders.begin(), orders.end(), back_inserter(filteredO),
+			[&stationID](const Order& o) { return o.getStationID() == stationID;});
+	     }
+	     else if(choice == 5)
+	     {
+		copy_if(orders.begin(), orders.end(), back_inserter(filteredO),
+			[](const Order& o)
+			{
+				string status = o.getOrderStatus();
+				return status != "Complete" && status != "Cancelled";
+			});
+	     }
+	     else
+	     {
+		cout << "Invalid Selection.\n";
+		return;
+	     }
+
+	     displayOrders(filteredO);
+}
+

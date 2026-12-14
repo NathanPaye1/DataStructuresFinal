@@ -1,0 +1,8 @@
+1001	Aluminum Housing	Enclosures	18	24.5
+1002	Steel Mounting Bracket	Hardware	8	12.75
+1003	Control Manifold Block	Hydraulics	35	68
+1004	Sensor Enclosure Kit	Electronics	14	19.25
+1005	Drive Shaft Pinion	Drivetrain	22	41
+1006	Precision Bearing Sleeve	Hardware	12	15.4
+1007	Hydraulic Valve Plate	Hydraulics	40	82.5
+1008	Control Panel Bezel	Enclosures	16	29.75

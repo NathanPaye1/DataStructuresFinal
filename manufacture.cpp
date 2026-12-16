@@ -1078,6 +1078,8 @@ void sortedDisplay(const vector<Order>& orders)
 			//sort by priority low to high
                         sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
                         {
+                        	//AI advised how to go about this but I wrote it as is
+                        	//gives higher priority orders a bigger number and then just compares the numbers
                                 string priorityA = a.getPriorityLevel();
                                 string priorityB = b.getPriorityLevel();
                                 int priorityAint;
@@ -1120,6 +1122,7 @@ void sortedDisplay(const vector<Order>& orders)
 			//by due date asc
 			sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
 			{
+				//AI advised on how to go about this but I wrote it as is
 				//turn MM/DD/YYYY into YYYYMMDD to compare
 				string dateA = a.getDueDate().substr(6,4) + a.getDueDate().substr(0,2) + a.getDueDate().substr(3,2);
 				string dateB = b.getDueDate().substr(6,4) + b.getDueDate().substr(0,2) + b.getDueDate().substr(3,2);

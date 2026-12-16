@@ -14,6 +14,13 @@ and the stations because they are sorted by the key (station & product ids) by d
 for simple validation using the map.find() member function. Since ID's are unique by design, they make 
 the perfect key to search for and validate for matching order info with station and product info.
 
+This app uses a number of algorithms such as accumulate() for the report generation, find and find if to 
+search for orders or validate stations, count_if for the report tool, the sort algorithm for sorting.
+For each was also used in the 'displayOrders' function to make sure each one is printed properly. Most of 
+these algorithms also came with their own lambda function that were custom written by me and have varying 
+levels of complexity. Copy_if was used a a multitude of times in the filter to allow proper filtering for 
+a few different filter presets.
+
 To compile this in a Linux environment, you need to have g++ or another compiler installed onto the system.
 Using the g++ compiler, you use the g++ command with all the header and implementation files as the paramaters,
 the -o flag followed by the executable name. Tab delimited order, station, and product files are required to 

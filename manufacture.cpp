@@ -1021,3 +1021,128 @@ void editOrder(std::vector<Order>& orders, const std::map<int, Product>& product
 		}
         }
 }
+
+void sortedDisplay(const vector<Order>& orders)
+{
+	int choice = 0;
+	cout << "\nSort By:\n"
+                << "1. Priority High->Low\n"
+                << "2. Priority Low->High\n"
+                << "3. Quantity Remaining Asc\n"
+                << "4. Quantity Remaining Desc\n"
+                << "5. Due Date Asc\n"
+                << "6. Due Date Desc\n"
+                << "Choice: ";
+	cin >> choice;
+
+	while(cin.fail() || choice < 1 || choice > 6)
+	{
+		cin.clear();
+		cin.ignore(100000, '\n');
+		cout << "Invalid Choice: ";
+		cin >> choice;
+	}
+	cin.ignore(100000, '\n');
+
+	vector<Order> sorted = orders;
+
+	switch(choice)
+	{
+		case 1:
+			//sort by priority high to low
+			sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
+			{
+				string priorityA = a.getPriorityLevel();
+				string priorityB = b.getPriorityLevel();
+				int priorityAint;
+				int priorityBint;
+
+				if(priorityA == "High")
+					priorityAint = 3;
+				else if(priorityA == "Medium")
+					priorityAint = 2;
+				else
+					priorityAint = 1;
+
+                                if(priorityB == "High")
+                                        priorityBint = 3;
+                                else if(priorityB == "Medium")
+                                        priorityBint = 2;
+                                else
+                                        priorityBint = 1;
+
+                                return priorityAint > priorityBint;
+			});
+			break;
+		case 2:
+			//sort by priority low to high
+                        sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
+                        {
+                                string priorityA = a.getPriorityLevel();
+                                string priorityB = b.getPriorityLevel();
+                                int priorityAint;
+                                int priorityBint;
+
+                                if(priorityA == "High")
+                                        priorityAint = 3;
+                                else if(priorityA == "Medium")
+                                        priorityAint = 2;
+                                else 
+                                        priorityAint = 1;
+
+                                if(priorityB == "High")
+                                        priorityBint = 3;
+                                else if(priorityB == "Medium")
+                                        priorityBint = 2;
+                                else 
+                                        priorityBint = 1;
+
+                                return priorityAint < priorityBint;
+                        });
+
+			break;
+		case 3:
+			//by quantity remaining ascending
+			sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
+			{
+				return (a.getQuantityOrdered() - a.getQuantityComplete()) < (b.getQuantityOrdered() - b.getQuantityComplete());
+			});
+			break;
+		case 4:
+			//by quantity remaining desc
+			sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
+                        {
+                                return (a.getQuantityOrdered() - a.getQuantityComplete()) > (b.getQuantityOrdered() - b.getQuantityComplete());
+                        });
+
+			break;
+		case 5:
+			//by due date asc
+			sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
+			{
+				//turn MM/DD/YYYY into YYYYMMDD to compare
+				string dateA = a.getDueDate().substr(6,4) + a.getDueDate().substr(0,2) + a.getDueDate().substr(3,2);
+				string dateB = b.getDueDate().substr(6,4) + b.getDueDate().substr(0,2) + b.getDueDate().substr(3,2);
+
+				return dateA < dateB;
+			});
+			break;
+		case 6:
+			//by due date desc
+                        sort(sorted.begin(), sorted.end(), [](const Order& a, const Order& b)
+                        {
+                                //turn MM/DD/YYYY into YYYYMMDD to compare
+                                string dateA = a.getDueDate().substr(6,4) + a.getDueDate().substr(0,2) + a.getDueDate().substr(3,2); 
+                                string dateB = b.getDueDate().substr(6,4) + b.getDueDate().substr(0,2) + b.getDueDate().substr(3,2);
+
+                                return dateA > dateB;
+                        });
+			break;
+		default:
+			cout << "Invalid Selection\n";
+			return;
+	}
+
+	displayOrders(sorted);
+
+}

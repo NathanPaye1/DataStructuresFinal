@@ -42,6 +42,7 @@ int main()
 		//learned my lesson lining the arrows up in manufacturing.cpp
 		cout << "\n----------Manufacturing App Menu----------\n"
 			<< "1. Display All Orders\n"
+			<< "2. Sorted Order Display\n"
 			<< "2. Display Products\n"
 			<< "3. Display Stations\n"
 			<< "4. Filter Orders\n"
@@ -68,24 +69,27 @@ int main()
 				displayOrders(orders);
 				break;
 			case 2:
-				displayProducts(products);
+				sortedDisplay(orders);
 				break;
 			case 3:
-				displayStations(stations);
+				displayProducts(products);
 				break;
 			case 4:
-				filteredView(orders);
+				displayStations(stations);
 				break;
 			case 5:
-				searchOrder(orders);
+				filteredView(orders);
 				break;
 			case 6:
-				createNewOrder(orders, products, stations);
+				searchOrder(orders);
 				break;
 			case 7:
-				editOrder(orders, products, stations);
+				createNewOrder(orders, products, stations);
 				break;
 			case 8:
+				editOrder(orders, products, stations);
+				break;
+			case 9:
 				displayReport(orders, products);
 				break;
 			case 0:

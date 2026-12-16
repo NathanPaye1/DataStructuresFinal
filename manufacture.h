@@ -30,4 +30,6 @@ void searchOrder(const std::vector<Order>& orders);
 
 void createNewOrder(std::vector<Order>& orders, const std::map<int, Product>& products, const std::map<std::string, Station>& stations);
 void editOrder(std::vector<Order>& orders, const std::map<int, Product>& products, const std::map<std::string, Station>& stations);
+
+void sortedDisplay(const std::vector<Order>& orders);
 #endif
